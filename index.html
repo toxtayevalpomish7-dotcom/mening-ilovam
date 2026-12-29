@@ -295,4 +295,4 @@ $('#pv').onclick=()=>go(step-1);$('#nx').onclick=()=>step<STEPS.length-1?go(step
 addEventListener('hashchange',route);list();route();$$('[data-gr]').forEach(b=>b.onclick=()=>{grade(+b.dataset.gr);$('#list').scrollIntoView({behavior:'smooth'})});
 const H=window.claude?.hot;H?.snapshot?.(()=>({h:location.hash,step,score,turn}));H?.ready?.(s=>{if(s?.score&&cur&&s.h===location.hash){const c=cur;js(fn(c)).then(()=>{got[id(c)]=2;score=s.score;turn=s.turn;teams();go(s.step)})}});
 }
-</script><script src="ai.js"></script></body></html>
+</script><script src="ai.js"></script><script src="obuna.js"></script></body></html>
