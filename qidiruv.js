@@ -69,7 +69,7 @@ async function xar(live){const s=q(),o=await joy(s).catch(()=>({}));if(!live())r
 
 /* ---------- YouTube ---------- */
 const ytId=u=>/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u||'')?.[1];
-const play=(id,nom,back)=>{bd.innerHTML='';bd.append(row([back?bt('← Hamma video',back):null,el('b','',nom||''),X.cur&&back?bt('Mavzuga saqlaymiz',()=>save({nom:nom||'Video',url:'https://www.youtube.com/watch?v='+id})):null]),frame('https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&hl=uz','autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope'))};
+const play=(id,nom,back)=>{bd.innerHTML='';bd.append(row([back?bt('← Hamma video',back):null,el('b','',nom||''),X.cur&&back?bt('Mavzuga saqlaymiz',()=>save({nom:nom||'Video',url:'https://www.youtube.com/watch?v='+id})):null,lk('YouTube’da','https://www.youtube.com/watch?v='+id)]),frame('https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&hl=uz','autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope'))};
 async function yt(live){const s=q(),i=ytId(s);if(i)return play(i,'',()=>{inp.value=ttl();run()});const j=await api('/api/yt?'+new URLSearchParams({q:s}));if(!live())return;
  const grid=()=>{bd.innerHTML='';const V=j.v||[];bd.append(row([el('b','',V.length?s:'Video topilmadi. Boshqacha yozib ko‘ramiz.')]));const g=el('div','gr');V.forEach(v=>{const b=el('button');b.innerHTML=`<img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy"><span>${esc(v.nom)}<small>${esc(v.kanal)}</small></span>`;b.onclick=()=>play(v.id,v.nom,grid);g.append(b)});bd.append(g,el('p','','YouTube havolasini yuqoriga tashlasak ham, video shu yerda ochiladi.'))};grid()}
 
@@ -100,7 +100,7 @@ function form(o){const m=mid();bd.innerHTML='';const f=el('form','ad');f.style.d
 /* ---------- mavzu ustidagi tugmalar ---------- */
 const bar=el('div');bar.id='qs';bar.innerHTML=`<button data-t="ai">${IC.ai}AI’dan so‘raymiz</button><button data-t="d360">${IC.d360}360° va xarita</button><button data-t="rasm">${IC.rasm}Rasm</button><button data-t="yt">${IC.yt}YouTube</button><button data-t="mat">${IC.mat}Materiallar<span class="n" hidden></span></button>`;$('#main').prepend(bar);
 bar.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;b.dataset.t==='ai'?window.__ai.open():show(b.dataset.t,ttl())};
-const on0=X.on;let was=null;X.on=()=>{on0?.();const m=mid();if(m!==was){was=m;L=[];LM='';badge();hide();if(d.open)shut();if(m)load(m).catch(()=>{})}};X.on();
+const on0=X.on;let was=null;X.on=()=>{on0?.();const m=mid();if(m!==was){was=m;L=[];LM='';badge();hide();if(d.open)shut();if(m)load(m).catch(()=>{})}};
 
 /* ---------- belgilash ---------- */
 const sm=el('div');sm.id='sm';sm.hidden=true;const HL=window.CSS?.highlights&&window.Highlight;
@@ -117,5 +117,5 @@ function paint(){if(!HL)return;const M=mid()&&X.step<=3?marks():[];if(!M.length)
  const w=document.createTreeWalker($('#st'),NodeFilter.SHOW_TEXT),P=[];let s='',n;while(n=w.nextNode()){for(let i=0;i<n.length;i++){const c=n.data[i];if(/\s/.test(c)){if(s&&!s.endsWith(' ')){s+=' ';P.push([n,i])}}else{s+=c;P.push([n,i])}}if(n.parentElement.closest('p,h3')&&n===n.parentElement.closest('p,h3').lastChild&&!s.endsWith(' ')){s+=' ';P.push([n,n.length-1])}}
  const H=new Highlight();for(const t of M){let i=-1;while((i=s.indexOf(t,i+1))>=0){const a=P[i],b=P[i+t.length-1],r=new Range();r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);H.add(r)}}CSS.highlights.set('belgi',H)}
 let pt;new MutationObserver(()=>{clearTimeout(pt);pt=setTimeout(paint,60)}).observe($('#st'),{childList:true,subtree:true});
-window.__qd={show,paint};
+window.__qd={show,paint};X.on();
 })();
