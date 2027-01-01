@@ -1,5 +1,5 @@
 // Umumiy yordamchilar: so‘rov shu saytdan kelganini va tezligini tekshiradi, AI xizmatiga ulanadi.
-const MODEL = 'google/gemini-3.5-flash-lite';
+const MODEL = process.env.AI_MODEL || 'zai/glm-5.3';
 const H = new Map();
 exports.ruxsat = (req, res, soni = 20) => {
   const host = req.headers.host, src = req.headers.origin || req.headers.referer || '';
@@ -14,6 +14,6 @@ exports.ruxsat = (req, res, soni = 20) => {
 exports.ai = (req, body) => fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
   method: 'POST', signal: AbortSignal.timeout(45000),
   headers: { authorization: 'Bearer ' + (process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN || ''), 'content-type': 'application/json' },
-  body: JSON.stringify({ model: MODEL, ...body })
+  body: JSON.stringify({ model: MODEL, reasoning: { enabled: false }, ...body })
 });
 exports.json = t => { const m = /\{[\s\S]*\}/.exec(t || ''); return m ? JSON.parse(m[0]) : {} };

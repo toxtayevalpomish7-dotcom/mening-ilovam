@@ -14,10 +14,10 @@ module.exports = async (req, res) => {
     }
     if (!ids.length) {
       const r = await ai(req, { max_tokens: 2000, temperature: 0, tool_choice: 'required',
-        tools: [{ type: 'vercel:perplexity_search', config: { search_domain_filter: ['youtube.com'], max_results: 15, max_tokens_per_page: 120 } }],
+        tools: [{ type: 'vercel:parallel_search', config: { mode: 'fast', max_results: 15, source_policy: { include_domains: ['youtube.com'] }, excerpts: { max_chars_per_result: 200 } } }],
         messages: [{ role: 'user', content: `Maktab tarix darsi uchun YouTube videolarini top. Mavzu: "${q}". Bir marta qidir, avval o‘zbekcha, bo‘lmasa inglizcha yoki ruscha. Topilgan natijalardagi youtube.com/watch manzillarini o‘zgartirmasdan, har birini alohida qatorga yoz. Manzilni o‘ylab topma. Bolalarga mos bo‘lmagan narsani qidirma.` }] });
       if (!r.ok) { console.error('yt', r.status, (await r.text()).slice(0, 300)); return res.status(502).json({ xato: 'Video qidiruvi hozir ishlamadi' }) }
-      const t = JSON.stringify(await r.json()); ids = [...t.matchAll(/(?:watch\?v=|youtu\.be\/|shorts\/)([\w-]{11})/g)].map(m => m[1]);
+      const t = JSON.stringify(await r.json()); console.log('yt javob', t.slice(0, 600)); ids = [...t.matchAll(/(?:watch\?v=|youtu\.be\/|shorts\/)([\w-]{11})/g)].map(m => m[1]);
     }
     const V = (await Promise.all([...new Set(ids)].slice(0, 15).map(tek))).filter(Boolean).slice(0, 12);
     res.setHeader('cache-control', V.length ? 'public, s-maxage=1209600, max-age=86400' : 'no-store');
