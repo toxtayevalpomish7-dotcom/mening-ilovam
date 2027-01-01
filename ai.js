@@ -139,6 +139,7 @@ function ask(){const d=lesson()||D[mix(D.map((x,i)=>i).filter(i=>D[i].g===X.gr))
 /* ---------- AI ---------- */
 let S=null,busy=0;const hist=[];
 const mode=()=>q('.stg small').textContent=S?'Darsliklar bazasi va sun’iy intellekt':'6–11-sinf darsliklari bazasidan';mode();
+if(/(^|\.)vercel\.app$/.test(location.hostname)){S=async(p,{onText}={})=>{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:p.slice(0,25000)})});if(!r.ok)throw Error('ai');const R=r.body.getReader(),D=new TextDecoder();let text='';for(;;){const{done,value}=await R.read();if(done)break;text+=D.decode(value,{stream:true});onText?.({text})}return{text}};mode()}
 const C=window.claude;if(C?.use){C.use('sample').then(s=>{S=s;mode()},()=>{});C.use('tts').then(t=>{if(t){T=t;voices()}},()=>{})}
 function prompt(s){const d=lesson(),R=find(s).slice(0,12).map(({b})=>`[${nm(D[b.i])}] ${b.h?b.h+': ':''}${b.t}`),L=[];if(d){const a=same(d),k=a.indexOf(D.indexOf(d));L.push('HOZIRGI MAVZU: '+nm(d)+'\n'+d.I+'\n'+d.X.map(x=>x[0]+': '+x[1]).join('\n'));L.push('YONIDAGI MAVZULAR:\n'+[...a.slice(Math.max(0,k-3),k),...a.slice(k+1,k+4)].map(i=>nm(D[i])+' — '+D[i].I).join('\n'))}
  return `Sen O‘zbekistondagi maktab tarix darsi saytidagi "AI ustoz"san. O‘quvchilar (12–17 yosh) savol beradi, javobing doskada ko‘rinadi va ovoz chiqarib o‘qiladi.
@@ -176,5 +177,5 @@ lb.firstChild.onclick=()=>{hush();openp(false);read(['','I','X','F'][X.step]||''
 A.querySelector('form').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;inp.value='';answer(t)};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=q('.mic');if(SR){mic.hidden=false;let r=null;mic.onclick=()=>{if(r){r.stop();return}hush();r=new SR;r.lang='uz-UZ';r.interimResults=true;let f='';r.onresult=e=>{f=[...e.results].map(x=>x[0].transcript).join(' ');inp.value=f};r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){mic.hidden=true;note('Mikrofon bu yerda ishlamadi. Savolni yozib beramiz.')}};r.onend=()=>{r=null;mic.classList.remove('on');if(f.trim()){inp.value='';answer(f.trim())}};try{r.start();mic.classList.add('on')}catch{r=null}}}
 const soc=$('#soc');let lc=null;X.on=()=>{const c=X.cur;if(c!==lc){if(!A.hidden){hush();chips()}lc=c}fb.hidden=!!c||!A.hidden;lb.hidden=!c||X.step<1||X.step>3};X.on();
-window.__ai={find,local,voice,turk,answer};
+window.__ai={find,local,voice,turk,answer,open:()=>openp(false)};
 })();
