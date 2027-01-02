@@ -62,6 +62,9 @@ h1{font-size:25px;line-height:1.2;font-weight:700;margin-bottom:4px;text-wrap:ba
 .rs{text-align:center}.rs .big{font-size:58px;line-height:1.05;font-weight:700;color:var(--d)}.rs .big small{font-size:28px;color:var(--mut);font-weight:500}
 .pb{height:14px;border-radius:99px;background:#dfe9e3;overflow:hidden;margin:14px 0 10px}.pb i{display:block;height:100%;background:var(--v);border-radius:99px}
 .rv{display:grid;gap:12px;margin-top:14px}.rv .pn{border-left:6px solid var(--no)}.rv .pn.g{border-left-color:var(--ok)}.rv .hd{font-weight:600;margin-bottom:8px}
+.nmf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 20px}.nmf label{font-weight:500;font-size:16px}.nmf input{width:100%;margin-top:6px;padding:12px;border:1.5px solid #9db8a8;border-radius:12px;font-size:18px;background:#fff}.er{color:var(--no);font-weight:500;margin:0 0 12px}
+.lv{display:flex;justify-content:center;gap:10px;margin:14px 0 2px}.lv div{background:var(--okb);border-radius:14px;padding:10px 18px;min-width:104px}.lv b{display:block;font-size:26px;font-weight:700;line-height:1.15;color:var(--d)}.lv span{font-size:15px;color:var(--mut)}
+.ce{margin-top:14px}.ce img{display:block;width:100%;max-width:440px;margin:0 auto;border-radius:10px;border:1px solid var(--ln)}.ce .nv{margin-top:14px}details{margin-top:14px}summary{cursor:pointer;color:var(--d);font-weight:500;min-height:44px;display:flex;align-items:center}details table{width:100%;border-collapse:collapse}details td{border-top:1px solid var(--ln);padding:7px 4px}details td:last-child{text-align:right;font-weight:600}
 .sg{display:flex;gap:8px;margin-top:24px}.sg button{flex:1;border-radius:12px;border:1.5px solid #bcd0c4;background:#fff;min-height:46px;text-align:center;font-weight:500}.sg [aria-pressed=true]{background:var(--d);color:#fff;border-color:var(--d)}
 dialog{border:0;border-radius:20px;padding:22px;max-width:400px;width:calc(100% - 32px);margin:auto;color:var(--ink)}dialog::backdrop{background:#0a1f14a0}dialog p{margin:6px 0 18px}dialog .btn+.btn{margin-top:10px}
 footer{padding:14px 0 calc(16px + env(safe-area-inset-bottom));font-size:14px;color:var(--mut);text-align:center}footer a{color:var(--d);display:inline-block;padding:6px 8px}
@@ -109,15 +112,17 @@ function topics(b){chrome(false);const best=ls.g('best',{}),cur=ls.g('cur');
 function start(b,t){chrome(false);const cur=ls.g('cur'),res=cur&&cur.b===b.id&&cur.t===t,TM=[0,30,45,60,90];cfg=ls.g('cfg',{min:0,show:false});
  M.innerHTML=`<div class="w"><button class="bl2" id="bk">← Mavzular</button><h1>${b.t[t].n}-mavzular</h1><p class="mut" style="margin-bottom:16px">${nm(b)}</p>
  ${res?'<button class="btn wd" id="ct" style="margin-bottom:14px">Chala testni davom ettirish</button>':''}
- <div class="pn"><b style="font-weight:600">Taymer</b><div class="tm">${TM.map(m=>`<button data-m="${m}">${m?m+' daqiqa':'Taymersiz'}</button>`).join('')}<button data-m="x">Boshqa</button></div>
+ <div class="pn"><div class="nmf"><label>Ism<input id="f_i" autocomplete="given-name" maxlength="30"></label><label>Familiya<input id="f_f" autocomplete="family-name" maxlength="30"></label></div><p class="er" id="er" role="alert" hidden>Ism va familiyani yozing. Ular sertifikatga tushadi.</p><b style="font-weight:600">Taymer</b><div class="tm">${TM.map(m=>`<button data-m="${m}">${m?m+' daqiqa':'Taymersiz'}</button>`).join('')}<button data-m="x">Boshqa</button></div>
  <div class="cu" id="cu" hidden><input id="ci" type="number" inputmode="numeric" min="1" max="300" aria-label="Necha daqiqa"><span>daqiqa</span></div>
  <label class="ck"><input type="checkbox" id="sh" ${cfg.show?'checked':''}><span>To‘g‘ri javobni har savoldan keyin ko‘rsatish</span></label>
  <button class="btn wd ${res?'s':''}" id="st">${res?'Yangidan boshlash':'Testni boshlash'}</button></div></div>`;
  let sel=TM.includes(cfg.min)?String(cfg.min):'x';const up=()=>{M.querySelectorAll('[data-m]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.m===sel));$('#cu').hidden=sel!=='x'};$('#ci').value=cfg.min||20;up();
  M.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{sel=e.dataset.m;up();if(sel==='x')$('#ci').select()});
+ const me=ls.g('ism',['','']);$('#f_i').value=me[0];$('#f_f').value=me[1];
  $('#bk').onclick=()=>go('#/'+b.id);if(res)$('#ct').onclick=()=>go(`#/${b.id}/${t}/test`);
- $('#st').onclick=()=>{const min=sel==='x'?Math.min(300,Math.max(1,Math.round(+$('#ci').value)||20)):+sel;cfg={min,show:$('#sh').checked};ls.s('cfg',cfg);
-  S={b:b.id,t,a:Array(45).fill(null),lk:{},i:0,end:min?Date.now()+min*6e4:0,show:cfg.show,t0:Date.now()};ls.s('cur',S);go(`#/${b.id}/${t}/test`)}}
+ $('#st').onclick=()=>{const nn=[$('#f_i'),$('#f_f')].map(e=>e.value.trim().replace(/\s+/g,' '));if(!nn[0]||!nn[1]){$('#er').hidden=false;$(nn[0]?'#f_f':'#f_i').focus();return}ls.s('ism',nn);
+  const min=sel==='x'?Math.min(300,Math.max(1,Math.round(+$('#ci').value)||20)):+sel;cfg={min,show:$('#sh').checked};ls.s('cfg',cfg);
+  S={ism:nn,b:b.id,t,a:Array(45).fill(null),lk:{},i:0,end:min?Date.now()+min*6e4:0,show:cfg.show,t0:Date.now()};ls.s('cur',S);go(`#/${b.id}/${t}/test`)}}
 
 /* ---- test ---- */
 const done=(a,q)=>q.w?!!(a&&(a[0]||a[1])&&(a[0]+a[1]).trim()):a!=null;
@@ -152,16 +157,58 @@ function quiz(b,t,Q){chrome(true);
  if(!S.fin)draw(true)}
 function dlg(h,p,bs){const d=$('#dl');d.innerHTML=`<h1>${h}</h1><p>${p}</p>${bs.map((x,i)=>`<button class="btn wd ${i?'s':''}">${x[0]}</button>`).join('')}`;d.querySelectorAll('button').forEach((e,i)=>e.onclick=()=>{d.close();bs[i][1]&&bs[i][1]()});d.showModal()}
 
+/* ---- ball, daraja va sertifikat ---- */
+// RASH modelining soddalashtirilgan ko'rinishi: hamma savol bir xil qiyin deb olinadi, T = 50 + 10*ln(to'g'ri/xato)
+const LV=[[70,'A+'],[65,'A'],[60,'B+'],[55,'B'],[50,'C+'],[46,'C']];
+const ballOf=n=>Math.round((50+10*Math.log((n+.5)/(55-n+.5)))*10)/10;
+const levelOf=x=>(LV.find(l=>x>=l[0])||[0,''])[1];
+const bt=x=>x.toFixed(1).replace('.',',');
+const pic=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function cert(d){try{await Promise.all(['400','500','700'].map(w=>document.fonts.load(w+' 40px Rubik','Aa‘')))}catch(e){}
+ const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),V='#0a7a3c',K='#10231a';
+ const tx=(s,x,y,sz,w,col,al,mx)=>{g.textAlign=al||'center';g.fillStyle=col||K;do{g.font=`${w||400} ${sz}px Rubik,system-ui,sans-serif`;sz-=2}while(mx&&sz>20&&g.measureText(s).width>mx);g.fillText(s,x,y)};
+ const line=(y,h=2,c='#8f7a3a')=>{g.fillStyle=c;g.fillRect(110,y,W-220,h)};
+ const bg=g.createRadialGradient(W/2,H*.42,80,W/2,H/2,H*.68);bg.addColorStop(0,'#fdf7e2');bg.addColorStop(.55,'#f1e2ae');bg.addColorStop(1,'#d9bf6c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.save();g.globalAlpha=.2;g.strokeStyle='#a8862c';g.lineWidth=1.3;for(let y=-20;y<H+30;y+=17){g.beginPath();for(let x=0;x<=W;x+=12)g.lineTo(x,y+Math.sin(x/58+y/90)*11);g.stroke()}g.restore();
+ const star=(x,y,r)=>{g.save();g.translate(x,y);g.strokeStyle='#fffdf2';g.lineWidth=4;for(let k=0;k<4;k++){const q=r*(1-k*.2);for(let m=0;m<2;m++){g.save();g.rotate(m*Math.PI/4);g.strokeRect(-q*.7,-q*.7,q*1.4,q*1.4);g.restore()}}g.beginPath();g.arc(0,0,r*.2,0,7);g.stroke();g.restore()};
+ star(W-20,20,170);star(20,H-20,130);
+ g.strokeStyle='#a8862c';g.lineWidth=5;g.strokeRect(36,36,W-72,H-72);g.lineWidth=2;g.strokeRect(48,48,W-96,H-96);
+ tx('SMARTTARIX',W/2,172,66,700,V);tx('TARIX TESTLARI SAYTI',W/2,222,32,500,K);line(262,6,K);
+ tx('TARIX FANIDAN MASHQ TESTI',W/2,344,46,700,K);tx('SERTIFIKATI',W/2,402,46,700,K);line(446);
+ const row=(y,l,v,x=480,mx=W-110-x)=>{tx(l,110,y,33,400,K,'left',x-130);tx(v,x,y,36,700,K,'left',mx)};
+ row(530,'Familiyasi:',d.fam,360,500);row(604,'Ismi:',d.ism,360,500);row(678,'Darslik:',d.book,360,500);row(752,'Mavzular:',d.top,360,500);
+ g.fillStyle='#fff';g.beginPath();g.roundRect(W-370,486,260,290,26);g.fill();
+ try{const i=await pic('logo.webp');const w=232,h=w*i.height/i.width;g.drawImage(i,W-356,486+(290-h)/2,w,h)}catch(e){}
+ line(822);
+ row(900,'Umumiy to‘plagan bali:',d.ball,680);row(972,'To‘g‘ri javoblar foizi:',d.pc+' %',680);row(1044,'To‘g‘ri javoblar soni:',d.n+' / 55',680);
+ tx('Sertifikat darajasi:',110,1124,33,400,K,'left');tx(d.lev,680,1134,72,700,V,'left');line(1178);
+ tx('Bo‘limlar bo‘yicha natijalar:',110,1246,35,700,K,'left');
+ [['Variantli savollar (1–32)',d.v1+' / 32'],['Mosini topish (33–35)',d.v2+' / 3'],['Yozma javoblar (36–45)',d.w+' / 20']].forEach((z,i)=>{tx(z[0],110,1304+i*52,32,400,K,'left');tx(z[1],W-110,1304+i*52,34,600,K,'right')});
+ line(1446);tx('Berilgan sanasi:',110,1504,31,400,K,'left');tx(d.date,350,1504,33,700,K,'left');tx('Test tuzuvchi:',110,1556,31,400,K,'left');tx('Alpomish To‘xtayev',350,1556,33,700,K,'left');tx('smart-tarix.vercel.app/testlar',W-110,1556,27,500,V,'right');
+ tx('Bu SmartTarix mashq sertifikati, davlat sertifikati emas. Ball RASH modeli asosida taxminiy.',W/2,1630,27,500,K,'center',W-220);
+ if(d.ov)tx(`${d.ov} ta yozma javobni o‘quvchining o‘zi to‘g‘ri deb belgilagan.`,W/2,1672,25,400,K);return c}
+function certUI(el,d){el.innerHTML='<p class="mut">Sertifikat tayyorlanyapti…</p>';cert(d).then(c=>{if(!el.isConnected)return;const u=c.toDataURL('image/png'),fn='SmartTarix sertifikat '+d.name.replace(/[^\p{L}\p{N} ]/gu,'')+'.png';
+ c.toBlob(bl=>{const f=new File([bl],fn,{type:'image/png'}),sh=navigator.canShare&&navigator.canShare({files:[f]});
+ el.innerHTML=`<img alt="Sertifikat: ${esc(d.name)}, ${d.ball} ball, ${d.lev} daraja" src="${u}"><div class="nv" style="grid-template-columns:${sh?'1fr 1fr':'1fr'}"><a class="btn" id="dn" style="text-decoration:none" download="${esc(fn)}" href="${u}">Yuklab olish</a>${sh?'<button class="btn s" id="shr">Ulashish</button>':''}</div><p class="mut" style="font-size:15px;margin-top:8px;text-align:center">Yuklanmasa, rasmni bosib turib saqlang.</p>`;
+ if(sh)el.querySelector('#shr').onclick=()=>navigator.share({files:[f]}).catch(()=>{})},'image/png')}).catch(()=>{el.innerHTML='<p>Sertifikat chiqmadi. Sahifani yangilab ko‘ring.</p>'})}
+
 /* ---- natija ---- */
 function result(b,t,Q,s){chrome(false);let bad=true;
  const calc=()=>{let n=0;Q.forEach((q,i)=>{if(q.w)n+=wOk(s,i,0,q)+wOk(s,i,1,q);else n+=s.a[i]===q.a});return n};
+ const need=[...Array(56).keys()].find(n=>ballOf(n)>=46);
  const draw=()=>{const n=calc(),pc=Math.round(n/55*100),best=ls.g('best',{}),k=b.id+t;s.bp=s.bp??(best[k]??-1);best[k]=Math.max(s.bp,pc);ls.s('best',best);ls.s('last',s);
-  const mn=Math.max(1,Math.round((s.fin-s.t0)/6e4)),w=Q.map((q,i)=>i).filter(i=>!good(s,Q[i],i)),L=bad?w:Q.map((_,i)=>i),y=scrollY;
-  M.innerHTML=`<div class="w"><div class="pn rs"><p class="mut">${nm(b)}, ${b.t[t].n}-mavzular</p><div class="big">${n}<small> / 55</small></div><div class="pb"><i style="width:${pc}%"></i></div><p><b style="font-weight:600">${pc}%</b> to‘g‘ri, ${mn} daqiqada${s.late?'. Vaqt tugadi.':''}</p><p class="mut" style="font-size:15px;margin-top:6px">36–45-savollarda ikkitadan javob bor, shuning uchun jami 55 ta.</p></div>
+  const ball=ballOf(n),lev=levelOf(ball),mn=Math.max(1,Math.round((s.fin-s.t0)/6e4)),w=Q.map((q,i)=>i).filter(i=>!good(s,Q[i],i)),L=bad?w:Q.map((_,i)=>i),y=scrollY;
+  M.innerHTML=`<div class="w"><div class="pn rs"><p class="mut">${nm(b)}, ${b.t[t].n}-mavzular</p><div class="big">${n}<small> / 55</small></div><div class="pb"><i style="width:${pc}%"></i></div><p><b style="font-weight:600">${pc}%</b> to‘g‘ri, ${mn} daqiqada${s.late?'. Vaqt tugadi.':''}</p><div class="lv"><div><b>${bt(ball)}</b><span>ball</span></div><div><b>${lev||'–'}</b><span>daraja</span></div></div><p class="mut" style="font-size:15px;margin-top:10px">36–45-savollarda ikkitadan javob bor, shuning uchun jami 55 ta.</p></div>
+  ${lev?'<div class="pn ce"><h1 style="font-size:21px;margin-bottom:12px">Sertifikatingiz</h1><div id="cx"></div></div>':`<div class="pn ce"><b style="font-weight:600">Sertifikatga hali yetmadi</b><p style="margin-top:4px">Sertifikat 46 balldan beriladi. Buning uchun 55 javobdan kamida ${need} tasi to‘g‘ri bo‘lishi kerak.</p></div>`}
+  <details class="pn" style="padding:6px 18px"><summary>Darajalar qanday hisoblanadi?</summary><p style="margin-bottom:8px">Ball RASH modeli asosida, hamma savol bir xil qiyin deb olib, taxminiy hisoblanadi. Haqiqiy imtihondagi ball boshqacha chiqishi mumkin.</p><table>${LV.map((l,i)=>`<tr><td>${i?l[0]+' – '+bt(LV[i-1][0]-.1):'70 va undan yuqori'} ball</td><td>${l[1]}</td></tr>`).join('')}</table></details>
   <div class="nv" style="grid-template-columns:1fr 1fr"><button class="btn s" id="ag">Qayta yechish</button><button class="btn" id="ot">Boshqa mavzu</button></div>
   <div class="sg"><button id="f1" aria-pressed="${bad}">Xatolar (${w.length})</button><button id="f2" aria-pressed="${!bad}">Hamma savol</button></div>
   <div class="rv">${L.length?L.map(i=>{const q=Q[i],g=good(s,q,i);return `<div class="pn qz ${g?'g':''}"><p class="hd">${i+1}-savol: ${g?'to‘g‘ri':done(s.a[i],q)?'xato':'javob berilmagan'}</p>${q.w?written(s,q,i,true):q.h+opts(q,s.a[i],true)}<p class="pg">Darslikning ${q.p}-betida</p></div>`}).join(''):'<div class="pn g">Xato yo‘q. Hammasini to‘g‘ri topdingiz!</div>'}</div></div>`;
-  scrollTo(0,y);$('#ag').onclick=()=>go(`#/${b.id}/${t}`);$('#ot').onclick=()=>go('#/'+b.id);$('#f1').onclick=()=>{bad=true;draw()};$('#f2').onclick=()=>{bad=false;draw()};
+  scrollTo(0,y);
+  if(lev){const nn=s.ism||ls.g('ism',['','']),dt=new Date(s.fin),cnt=(f,l)=>Q.reduce((k,q,i)=>k+(i>=f&&i<l&&s.a[i]===q.a),0),v1=cnt(0,32),v2=cnt(32,35),ov=s.ov?Object.keys(s.ov).filter(k=>{const[i,j]=k.split('_');return s.ov[k]&&!same(Q[i].w[j][1],(s.a[i]||[])[j])}).length:0;
+   if(nn[0]&&nn[1])certUI($('#cx'),{name:nn.join(' '),ism:nn[0].toUpperCase(),fam:nn[1].toUpperCase(),book:nm(b),top:b.t[t].n,v1,v2,ball:bt(ball),lev,pc,w:n-v1-v2,n,ov,date:[dt.getDate(),dt.getMonth()+1].map(x=>String(x).padStart(2,'0')).join('.')+'.'+dt.getFullYear()});
+   else{$('#cx').innerHTML='<div class="nmf"><label>Ism<input id="n1" maxlength="30"></label><label>Familiya<input id="n2" maxlength="30"></label></div><button class="btn wd" id="n3">Sertifikatni olish</button>';$('#n3').onclick=()=>{const z=[$('#n1').value.trim(),$('#n2').value.trim()];if(z[0]&&z[1]){s.ism=z;ls.s('ism',z);draw()}else $(z[0]?'#n2':'#n1').focus()}}}
+  $('#ag').onclick=()=>go(`#/${b.id}/${t}`);$('#ot').onclick=()=>go('#/'+b.id);$('#f1').onclick=()=>{bad=true;draw()};$('#f2').onclick=()=>{bad=false;draw()};
   M.querySelectorAll('[data-ov]').forEach(e=>e.onclick=()=>{setOv(s,e.dataset.ov);draw()})};
  draw();scrollTo(0,0)}
 
