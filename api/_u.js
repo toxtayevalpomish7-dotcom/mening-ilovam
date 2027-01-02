@@ -17,9 +17,3 @@ exports.ai = (req, body) => fetch('https://ai-gateway.vercel.sh/v1/chat/completi
   body: JSON.stringify({ model: MODEL, reasoning: { enabled: false }, ...body })
 });
 exports.json = t => { const m = /\{[\s\S]*\}/.exec(t || ''); return m ? JSON.parse(m[0]) : {} };
-// Ovoz xizmatlari: tur — 'speech' (matn → ovoz) yoki 'transcription' (ovoz → matn).
-exports.gw = (req, tur, model, body) => fetch(`https://ai-gateway.vercel.sh/v4/ai/${tur}-model`, {
-  method: 'POST', signal: AbortSignal.timeout(40000),
-  headers: { authorization: 'Bearer ' + (process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN || ''), 'content-type': 'application/json', 'ai-gateway-protocol-version': '0.0.1', [`ai-${tur}-model-specification-version`]: '4', 'ai-model-id': model },
-  body: JSON.stringify(body)
-});
